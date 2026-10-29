@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HateSpeechDetectionRequest",
+  "description": "Body of POST /text_analysis/realtime_hatespeech. One message, sent as it is posted, with its text and image attachments.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Caller's id for the message. Returned unchanged in the response."
+    },
+    "role": {
+      "type": "string",
+      "description": "Role of the sender, e.g. 'user'."
+    },
+    "content": {
+      "type": "array",
+      "description": "The parts of the message. Only image parts are classified.",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "text"
+              },
+              "text": {
+                "type": "string",
+                "description": "Text of the message. Not classified."
+              }
+            },
+            "required": [
+              "type",
+              "text"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "image"
+              },
+              "source": {
+                "type": "object",
+                "properties": {
+                  "mediaId": {
+                    "type": "string",
+                    "description": "Id of the image."
+                  },
+                  "mimeType": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "mediaId"
+                ]
+              },
+              "chat": {
+                "description": "Conversation extracted from the screenshot: a list of messages, each with 'message', 'sender' and 'time'. It can be sent as a JSON array or as a string holding the list. Only 'message' is classified.",
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        },
+                        "sender": {
+                          "type": "string"
+                        },
+                        "time": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "source",
+              "chat"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "content"
+  ],
+  "additionalProperties": true
+}

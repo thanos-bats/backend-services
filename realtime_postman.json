@@ -79,7 +79,7 @@
       }
     },
     {
-      "name": "2. Realtime Bullying (multi-screenshot)",
+      "name": "2. Realtime Hate Speech (multi-screenshot)",
       "request": {
         "method": "POST",
         "header": [
@@ -102,14 +102,14 @@
           }
         },
         "url": {
-          "raw": "{{base}}/koban/text_analysis/realtime_bullying",
+          "raw": "{{base}}/koban/text_analysis/realtime_hatespeech",
           "host": [
             "{{base}}"
           ],
           "path": [
             "koban",
             "text_analysis",
-            "realtime_bullying"
+            "realtime_hatespeech"
           ]
         }
       }

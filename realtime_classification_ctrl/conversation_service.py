@@ -1,4 +1,6 @@
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
+import ast
+import json
 import re
 
 from schemas import SimpleConversation
@@ -39,8 +41,37 @@ def _is_image_content(c: Dict[str, Any]) -> bool:
     return c.get("type") == "image" or c.get("_class", "").endswith("ConversationMessageImageContent")
 
 
-def _extract_image_chat_utterances(chat: str) -> List[str]:
-    return [utt for pair in parse_image_chat(chat) for utt in pair.values()]
+def _parse_chat_list(chat: Any) -> Optional[List[Any]]:
+    """Return the chat as a list of message dicts, or None if it is not in that format.
+
+    The chat analysis sends a list of {"message", "sender", "time"} dicts, either as a
+    real JSON array or as a string (JSON or Python repr with single quotes).
+    """
+    if isinstance(chat, list):
+        return chat
+    if isinstance(chat, str) and chat.lstrip().startswith("["):
+        for parse in (json.loads, ast.literal_eval):
+            try:
+                value = parse(chat)
+            except (ValueError, SyntaxError):
+                continue
+            if isinstance(value, list):
+                return value
+    return None
+
+
+def _extract_image_chat_utterances(chat: Any) -> List[str]:
+    messages = _parse_chat_list(chat)
+    if messages is not None:
+        return [
+            m["message"].strip()
+            for m in messages
+            if isinstance(m, dict) and isinstance(m.get("message"), str) and m["message"].strip()
+        ]
+    if isinstance(chat, str) and not chat.lstrip().startswith("["):
+        # Older format: "{speaker: text},{speaker: text}"
+        return [utt for pair in parse_image_chat(chat) for utt in pair.values()]
+    return []
 
 
 def simplify_conversation(raw: Dict[str, Any]) -> SimpleConversation:

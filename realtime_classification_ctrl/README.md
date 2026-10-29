@@ -1,6 +1,6 @@
 # Realtime Classification Controller
 
-Classifies the chat text extracted from the screenshots attached to a message as `hate-speech` or `non-hate-speech`.
+Classifies the chat text extracted from the screenshots attached to a message as `hate-speech` or `no-hate-speech`.
 
 The controller only looks at images. Call it only when the message has at least one image attached.
 
@@ -37,16 +37,16 @@ The response contains `access_token` and `expires_in` (seconds). Reuse the token
 ### Step 2: send the message
 
 ```
-POST {base}/text_analysis/realtime_bullying
+POST {base}/text_analysis/realtime_hatespeech
 Authorization: Bearer <access_token>
 Content-Type: application/json
 ```
 
 ```bash
-curl -X POST "https://dev1.m4d.iti.gr/koban/dev/text_analysis/realtime_bullying" \
+curl -X POST "https://dev1.m4d.iti.gr/koban/dev/text_analysis/realtime_hatespeech" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d @model_contract/controller_request.sample.json
+  -d @api_contract/request.sample.json
 ```
 
 ## Request
@@ -62,12 +62,12 @@ One message, with its text and image attachments in `content`.
     {
       "type": "image",
       "source": { "mediaId": "1111aaaa/raw", "mimeType": "Image" },
-      "chat": "{Other: why are you even in this group},{Other: nobody wants you here},{ME: i didn't do anything}"
+      "chat": "[{'message': 'why are you even in this group', 'sender': 'Other', 'time': '10:01'}, {'message': 'nobody wants you here', 'sender': 'Other', 'time': '10:02'}, {'message': 'i did not do anything', 'sender': 'Me', 'time': '10:03'}]"
     },
     {
       "type": "image",
       "source": { "mediaId": "2222bbbb/raw", "mimeType": "Image" },
-      "chat": "{Other: just leave already},{Other: everyone is laughing at you},{ME: please stop}"
+      "chat": "[{'message': 'just leave already', 'sender': 'Other', 'time': '10:04'}, {'message': 'everyone is laughing at you', 'sender': 'Other', 'time': '10:05'}, {'message': 'please stop', 'sender': 'Me', 'time': '10:06'}]"
     }
   ]
 }
@@ -80,11 +80,13 @@ One message, with its text and image attachments in `content`.
 | `content[].source.mediaId` | yes, for images | Identifies the image. |
 | `content[].chat` | yes, for images | The conversation extracted from the screenshot. |
 
-Format of `chat`: one `{speaker: text}` per message, separated by commas.
+Format of `chat`: a list of messages, each with `message`, `sender` and `time`.
 
 ```
-{Other: nobody wants you here},{ME: please stop}
+[{'message': 'nobody wants you here', 'sender': 'Other', 'time': '10:02'}, {'message': 'please stop', 'sender': 'Me', 'time': '10:03'}]
 ```
+
+It can be sent as a string holding the list (as above) or as a JSON array. Only `message` is classified; `sender` and `time` are ignored.
 
 Other fields (`caption`, `ocr`, ...) are accepted and ignored.
 
@@ -105,7 +107,7 @@ When a message has several images, all their chats are joined in order and class
 | Field | Notes |
 |---|---|
 | `id` | The `id` from the request. |
-| `class` | `hate-speech` or `non-hate-speech`. |
+| `class` | `hate-speech` or `no-hate-speech`. |
 | `confidence_score` | Between 0 and 1. |
 
 > The real model is not connected yet. Until it is, the controller returns one of the two classes at random, with a random score.
@@ -120,7 +122,7 @@ Errors come back as `{ "detail": "<message>" }`.
 | 400 | `No chat analysis found for the attached image(s).` | There are images, but none has a usable `chat`. |
 | 401 | `Missing or invalid Authorization header.` | No token was sent. |
 | 401 | `Invalid Keycloak token: ...` | The token is wrong or expired. Get a new one. |
-| 502 | `Error calling realtime bullying service: ...` | The model failed or returned an unexpected answer. |
+| 502 | `Error calling the hate speech detection service: ...` | The model failed or returned an unexpected answer. |
 
 If only some of the images have a `chat`, the ones without are skipped and the rest are classified.
 
@@ -130,7 +132,7 @@ If only some of the images have a `chat`, the ones without are skipped and the r
 docker compose up -d --build
 ```
 
-The controller listens on port `4041`. It needs the `koban` Docker network and the Keycloak container to be running.
+The controller listens on port `4041`. It needs the `koban` Docker network and access to the central Keycloak on dev1.
 
 ## Logs
 
@@ -140,6 +142,8 @@ docker logs -f realtime_classification_ctrl
 
 Each request is logged between a blank line and a dashed line: what was received, what was sent to the model, what the model answered, and what was returned. Timestamps are in UTC.
 
-## Model contract
+## Contracts
+
+The `api_contract/` folder has the schema and a sample for the request and the response of this API.
 
 The `model_contract/` folder has the schema and a sample for what the controller sends to the hate speech model and what it expects back.

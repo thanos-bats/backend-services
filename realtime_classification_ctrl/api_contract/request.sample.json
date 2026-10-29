@@ -12,7 +12,7 @@
         "mediaId": "11111111111111111111111111111111aaaaaaaa/raw",
         "mimeType": "Image"
       },
-      "chat": "{Other: why are you even in this group},{Other: nobody wants you here},{ME: i didn't do anything}"
+      "chat": "[{'message': 'why are you even in this group', 'sender': 'Other', 'time': '10:01'}, {'message': 'nobody wants you here', 'sender': 'Other', 'time': '10:02'}, {'message': 'i did not do anything', 'sender': 'Me', 'time': '10:03'}]"
     },
     {
       "type": "image",
@@ -20,7 +20,7 @@
         "mediaId": "22222222222222222222222222222222bbbbbbbb/raw",
         "mimeType": "Image"
       },
-      "chat": "{Other: just leave already},{Other: everyone is laughing at you},{ME: please stop}"
+      "chat": "[{'message': 'just leave already', 'sender': 'Other', 'time': '10:04'}, {'message': 'everyone is laughing at you', 'sender': 'Other', 'time': '10:05'}, {'message': 'please stop', 'sender': 'Me', 'time': '10:06'}]"
     }
   ]
 }

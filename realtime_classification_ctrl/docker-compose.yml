@@ -13,8 +13,8 @@ services:
       # Central Keycloak on dev1: tokens are issued and verified there.
       KEYCLOAK_URL: "https://dev1.m4d.iti.gr/koban/auth"
       KEYCLOAK_REALM: "koban"
-      # Εσωτερικό Docker DNS για το ML model
-      REALTIME_BULLYING_API_URL: "http://koban_bullying:13333/grooming_taxonomy_both"
+      # Hate speech detection model (hate-api), reached by container name on the koban network
+      REALTIME_BULLYING_API_URL: "http://koban_hate-api:7000/predict"
     ports:
       - "4041:4041"
     restart: unless-stopped

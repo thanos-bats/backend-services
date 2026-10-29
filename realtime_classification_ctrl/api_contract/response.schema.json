@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HateSpeechDetectionResponse",
+  "description": "Body of a 200 response from POST /text_analysis/realtime_hatespeech. One result per message, even when it has several images.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "The id sent in the request. Omitted when the request had no id."
+    },
+    "class": {
+      "type": "string",
+      "enum": ["hate-speech", "no-hate-speech"],
+      "description": "Predicted class for the whole message."
+    },
+    "confidence_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Confidence of the predicted class."
+    }
+  },
+  "required": ["class", "confidence_score"]
+}

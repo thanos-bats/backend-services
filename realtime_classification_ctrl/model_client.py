@@ -8,11 +8,11 @@ from schemas import RealtimeClassificationResponse, SimpleConversation
 
 logger = logging.getLogger(__name__)
 
-# Set to True later to reactivate the real realtime bullying model call.
-ENABLE_REALTIME_MODEL = False
+# Set to False to return a random placeholder instead of calling the model.
+ENABLE_REALTIME_MODEL = True
 
-# Labels returned by the hate speech detection model (and by the placeholder).
-MODEL_LABELS = ["hate-speech", "non-hate-speech"]
+# Labels returned by the hate speech detection model; the API returns them unchanged.
+MODEL_LABELS = ["hate-speech", "no-hate-speech"]
 
 
 def _parse_prediction(hs_data: Dict[str, Any]) -> Tuple[str, float]:
@@ -48,8 +48,8 @@ def run_realtime_classification_model(simple: SimpleConversation) -> RealtimeCla
     are treated as one conversation and the endpoint stays within its latency
     budget.
 
-    For the current phase the real model is intentionally disabled, and we
-    return a seeded random placeholder class + confidence.
+    When ENABLE_REALTIME_MODEL is False, a seeded random placeholder class +
+    confidence is returned instead of calling the model.
     """
     if simple.image_count == 0:
         raise ValueError("No image attached.")
@@ -74,7 +74,7 @@ def run_realtime_classification_model(simple: SimpleConversation) -> RealtimeCla
             logger.info(f"Model output: {hs_data}")
             class_name, confidence = _parse_prediction(hs_data)
         except Exception as exc:
-            raise RuntimeError(f"Realtime bullying model failed: {exc}") from exc
+            raise RuntimeError(f"Hate speech model failed: {exc}") from exc
     else:
         # Placeholder output while the realtime model is inactive.
         seed = f"{simple.id or ''}:{merged_text}"

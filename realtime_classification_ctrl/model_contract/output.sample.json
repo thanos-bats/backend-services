@@ -1,4 +1,5 @@
 {
+  "id": "422eccb2-1e8b-49e5-9d13-249a946c643d",
   "prediction": "hate-speech",
-  "confidence": {"hate-speech": 0.8233574067287723, "non-hate-speech": 0.17664259327122771}
+  "confidence": {"hate-speech": 0.8233574067287723, "no-hate-speech": 0.17664259327122771}
 }

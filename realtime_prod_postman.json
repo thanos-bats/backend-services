@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "KOBAN - Realtime Bullying (dev1 via /koban/dev)",
+    "name": "KOBAN - Realtime Hate Speech (dev1 via /koban/dev)",
     "description": "Partner-facing flow through the production edge router to the developer PC. base=https://dev1.m4d.iti.gr, prefix /koban/dev. Step 1 gets a token (saved to {{access_token}}), Step 2 calls the API.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
@@ -82,7 +82,7 @@
       }
     },
     {
-      "name": "2. Realtime Bullying (multi-screenshot)",
+      "name": "2. Realtime Hate Speech (multi-screenshot)",
       "request": {
         "method": "POST",
         "header": [
@@ -105,13 +105,13 @@
           }
         },
         "url": {
-          "raw": "{{base}}{{prefix}}/text_analysis/realtime_bullying",
+          "raw": "{{base}}{{prefix}}/text_analysis/realtime_hatespeech",
           "host": [
             "{{base}}{{prefix}}"
           ],
           "path": [
             "text_analysis",
-            "realtime_bullying"
+            "realtime_hatespeech"
           ]
         }
       }
