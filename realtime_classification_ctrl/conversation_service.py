@@ -44,19 +44,22 @@ def _is_image_content(c: Dict[str, Any]) -> bool:
 def _parse_chat_list(chat: Any) -> Optional[List[Any]]:
     """Return the chat as a list of message dicts, or None if it is not in that format.
 
-    The chat analysis sends a list of {"message", "sender", "time"} dicts, either as a
-    real JSON array or as a string (JSON or Python repr with single quotes).
+    The chat analysis sends a list of {"message", "sender", "time"} dicts, either bare or
+    under the "messages" key of an object, as real JSON or as a string (JSON or Python
+    repr with single quotes).
     """
-    if isinstance(chat, list):
-        return chat
-    if isinstance(chat, str) and chat.lstrip().startswith("["):
+    if isinstance(chat, str) and chat.lstrip()[:1] in ("[", "{"):
         for parse in (json.loads, ast.literal_eval):
             try:
-                value = parse(chat)
+                chat = parse(chat)
+                break
             except (ValueError, SyntaxError):
                 continue
-            if isinstance(value, list):
-                return value
+    # Newer shape: {"messages": [...], "transcription": "..."}
+    if isinstance(chat, dict):
+        chat = chat.get("messages")
+    if isinstance(chat, list):
+        return chat
     return None
 
 
